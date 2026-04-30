@@ -20,16 +20,17 @@ class WeatherController extends Controller
     use ApiResponseTrait;
 
     /**
-     * Get current weather for Purwakarta, cached for 10 minutes.
+     * Get current weather. Tries OpenWeatherMap first, falls back to local DHT sensor data.
      */
     public function index(): JsonResponse
     {
-        $weather = Cache::remember('weather_purwakarta', 600, function () {
+        $weather = Cache::remember('weather_data', 600, function () {
             return $this->fetchWeather();
         });
 
+        // If external API fails, return local sensor data
         if ($weather === null) {
-            return $this->error('Failed to fetch weather data', null, 503);
+            $weather = $this->getLocalSensorData();
         }
 
         return $this->success($weather, 'Weather data retrieved');
@@ -83,5 +84,24 @@ class WeatherController extends Controller
             Log::error('Weather fetch failed', ['error' => $e->getMessage()]);
             return null;
         }
+    }
+
+    /**
+     * Fallback: return local DHT11 sensor data when external API is unavailable.
+     *
+     * @return array<string, mixed>
+     */
+    private function getLocalSensorData(): array
+    {
+        return [
+            'temp' => (float) Konfigurasi::getValue('current_temperature', '0'),
+            'feels_like' => null,
+            'humidity' => (float) Konfigurasi::getValue('current_humidity', '0'),
+            'description' => 'Local sensor data (DHT11)',
+            'icon' => null,
+            'wind_speed' => null,
+            'city' => 'Local',
+            'source' => 'dht11',
+        ];
     }
 }

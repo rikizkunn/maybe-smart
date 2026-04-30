@@ -11,9 +11,22 @@ const DeteksiPage: React.FC = () => {
   const [lastPage, setLastPage] = useState(1);
   const [filters, setFilters] = useState({ jenis_deteksi: '', date_from: '', date_to: '' });
 
+  const fetchDeteksi = () => {
+    getDeteksi({ ...filters, page, per_page: 15 })
+      .then(r => { setDeteksi(r.data); setLastPage(r.meta.last_page); })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  };
+
   useEffect(() => {
     setLoading(true);
-    getDeteksi({ ...filters, page, per_page: 15 }).then(r => { setDeteksi(r.data); setLastPage(r.meta.last_page); }).catch(() => {}).finally(() => setLoading(false));
+    fetchDeteksi();
+  }, [page, filters]);
+
+  // Auto-refresh every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(fetchDeteksi, 5000);
+    return () => clearInterval(interval);
   }, [page, filters]);
 
   const inputCls = "bg-surface-800 border border-surface-700/60 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-accent-500/50";

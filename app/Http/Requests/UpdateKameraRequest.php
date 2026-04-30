@@ -29,7 +29,7 @@ class UpdateKameraRequest extends FormRequest
         return [
             'nama_kamera' => ['sometimes', 'string', 'max:100'],
             'lokasi' => ['sometimes', 'string', 'max:100'],
-            'ip_address' => ['sometimes', 'string', 'ip', 'max:45'],
+            'ip_address' => ['sometimes', 'string', 'regex:/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/', 'max:45'],
             'stream_url' => ['nullable', 'string', 'url', 'max:255'],
             'status' => ['sometimes', 'string', 'in:aktif,nonaktif,error'],
         ];

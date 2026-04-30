@@ -23,11 +23,6 @@ class SendTelegramNotificationJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
-     * The queue this job runs on.
-     */
-    public string $queue = 'notifications';
-
-    /**
      * The number of times the job may be attempted.
      */
     public int $tries = 3;
@@ -46,7 +41,9 @@ class SendTelegramNotificationJob implements ShouldQueue
      */
     public function __construct(
         public readonly int $notifikasiId,
-    ) {}
+    ) {
+        $this->onQueue('notifications');
+    }
 
     /**
      * Execute the job.

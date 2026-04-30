@@ -26,11 +26,6 @@ class MotionDetectedJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
-     * The queue this job runs on.
-     */
-    public string $queue = 'detections';
-
-    /**
      * The number of times the job may be attempted.
      */
     public int $tries = 3;
@@ -42,7 +37,9 @@ class MotionDetectedJob implements ShouldQueue
      */
     public function __construct(
         public readonly Deteksi $deteksi,
-    ) {}
+    ) {
+        $this->onQueue('detections');
+    }
 
     /**
      * Execute the job.

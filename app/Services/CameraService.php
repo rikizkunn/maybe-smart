@@ -19,15 +19,26 @@ class CameraService
     /**
      * Trigger a snapshot capture from an IP camera.
      *
+     * Supports:
+     *   - IP Webcam (Android): http://{ip}:{port}/shot.jpg
+     *   - Generic cameras:     http://{ip}/snapshot
+     *
      * @param Kamera $kamera The camera to capture from
      * @return string|null The stored file path, or null on failure
      */
     public function triggerCapture(Kamera $kamera): ?string
     {
         try {
-            $snapshotUrl = "http://{$kamera->ip_address}/snapshot";
+            // IP Webcam (Android) uses /shot.jpg, generic cameras use /snapshot
+            $snapshotUrl = "http://{$kamera->ip_address}/shot.jpg";
 
             $response = Http::timeout(10)->get($snapshotUrl);
+
+            // Fallback to /snapshot if /shot.jpg fails
+            if (!$response->successful()) {
+                $snapshotUrl = "http://{$kamera->ip_address}/snapshot";
+                $response = Http::timeout(10)->get($snapshotUrl);
+            }
 
             if (!$response->successful()) {
                 Log::error('Camera snapshot HTTP error', [
